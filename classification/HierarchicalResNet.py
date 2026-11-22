@@ -9,7 +9,7 @@ class HierarchicalResNet(nn.Module):
 
         self.backbone = torch.hub.load(
             "pytorch/vision:v0.10.0",
-            "resnet50",
+            "resnet152",
             pretrained=True
         )
 
