@@ -2,3 +2,8 @@ setup_ws/venv/
 classification/dataset/
 classification/modele_bonbons.pth
 classification/__pycache__/
+
+detection/dataset/
+
+
+labeling/dataset/

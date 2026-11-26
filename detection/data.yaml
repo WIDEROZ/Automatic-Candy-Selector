@@ -1,0 +1,18 @@
+path: ./mini_dataset
+
+train: images/train
+val: images/val
+
+nc: 10
+
+names:
+  0: croco_orange
+  1: croco_rouge
+  2: dragibus_rouge
+  3: dragibus_vert
+  4: oeuf
+  5: ours_d_or_orange
+  6: r
+  7: schtroumpf_normal
+  8: schtroumpfette
+  9: tagada
