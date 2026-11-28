@@ -59,7 +59,7 @@ print("Couleurs :", colors)
 
 image_file = input("Entrez le nom du fichier de l'image :")
 
-input_image = Image.open("image/", image_file).convert("RGB")
+input_image = Image.open("image/" + image_file).convert("RGB")
 
 preprocess = transforms.Compose([
 
