@@ -4,6 +4,4 @@ classification/modele_bonbons.pth
 classification/__pycache__/
 
 detection/dataset/
-
-
-labeling/dataset/
+detection/best.pt

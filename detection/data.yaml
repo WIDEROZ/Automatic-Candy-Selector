@@ -3,15 +3,12 @@ path: ./dataset
 train: images/train
 val: images/val
 
-nc: 10
+nc: 6
 
 names:
-  0: orange
-  1: rouge
-  2: vert
-  4: blanc
-  5: bleu
-  6: jaune
-  7: 
-  8: 
-  9: 
+  0: dragibus_rouge
+  1: oeuf
+  2: ours_d_or_orange
+  3: croco_rouge
+  4: schtroumpfette
+  5: tagada

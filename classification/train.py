@@ -7,7 +7,7 @@ import time
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
-from HierarchicalCandyDataset import HierarchicalCandyDataset
+from HierarchicalDataset import HierarchicalDataset
 from HierarchicalResNet import HierarchicalResNet
 
 
@@ -19,7 +19,7 @@ from HierarchicalResNet import HierarchicalResNet
 
 BATCH_SIZE = 64       # Nombre d'images que le modèle entraine simultanément
 LEARNING_RATE = 0.001 # Pas effectué lors de la décente en gradient
-EPOCHS = input("Choisissez le nombre d'epoch : ") # Nombre de fois que l'on veut parcourir les images du dataset
+EPOCHS = (int) (input("Choisissez le nombre d'epoch : ")) # Nombre de fois que l'on veut parcourir les images du dataset
 
 
 # Utilisation du CPU ou du GPU NVIDIA
