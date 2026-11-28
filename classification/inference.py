@@ -57,9 +57,9 @@ print("Couleurs :", colors)
 # 3. Chargement et prétraitement de l'image
 # ==========================================
 
-image_path = "image/18.jpg"
+image_file = input("Entrez le nom du fichier de l'image :")
 
-input_image = Image.open(image_path).convert("RGB")
+input_image = Image.open("image/", image_file).convert("RGB")
 
 preprocess = transforms.Compose([
 

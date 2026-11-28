@@ -17,10 +17,12 @@ from HierarchicalResNet import HierarchicalResNet
 # 1. Configuration
 # ==========================================
 
-BATCH_SIZE = 64 # Nombre d'images que le modèle entraine simultanément
-EPOCHS = 100
-LEARNING_RATE = 0.001
+BATCH_SIZE = 64       # Nombre d'images que le modèle entraine simultanément
+LEARNING_RATE = 0.001 # Pas effectué lors de la décente en gradient
+EPOCHS = input("Choisissez le nombre d'epoch : ") # Nombre de fois que l'on veut parcourir les images du dataset
 
+
+# Utilisation du CPU ou du GPU NVIDIA
 device = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
@@ -38,8 +40,8 @@ train_transform = transforms.Compose([
     transforms.RandomHorizontalFlip(),
     transforms.ToTensor(),
     transforms.Normalize(
-        mean=[0.485, 0.456, 0.406],
-        std=[0.229, 0.224, 0.225]
+        mean=[0.485, 0.456, 0.406], # Moyenne RGB normalisé des images du dataset 
+        std=[0.229, 0.224, 0.225]   # Écart-type RGB normalisé des images du dataset
     )
 ])
 
@@ -48,8 +50,8 @@ val_transform = transforms.Compose([
     transforms.CenterCrop(224),
     transforms.ToTensor(),
     transforms.Normalize(
-        mean=[0.485, 0.456, 0.406],
-        std=[0.229, 0.224, 0.225]
+        mean=[0.485, 0.456, 0.406], # Moyenne RGB normalisé des images du dataset 
+        std=[0.229, 0.224, 0.225]   # Écart-type RGB normalisé des images du dataset
     )
 ])
 
@@ -59,12 +61,12 @@ val_transform = transforms.Compose([
 # ==========================================
 
 
-train_dataset = HierarchicalCandyDataset(
+train_dataset = HierarchicalDataset(
     "dataset/train",
     transform=train_transform
 )
 
-val_dataset = HierarchicalCandyDataset(
+val_dataset = HierarchicalDataset(
     "dataset/val",
     transform=val_transform
 )
@@ -131,6 +133,7 @@ model.color_classifier = nn.Linear(
     num_colors
 )
 
+# Load model
 model = HierarchicalResNet(
     num_categories,
     num_colors
@@ -141,8 +144,6 @@ model = HierarchicalResNet(
 # ==========================================
 # 5. Fonction de perte et optimiseur
 # ==========================================
-
-
 
 criterion_category = nn.CrossEntropyLoss()
 criterion_color = nn.CrossEntropyLoss()
@@ -158,11 +159,6 @@ optimizer = optim.Adam(
 # ==========================================
 
 print("Starting train...")
-
-
-# ==========================================
-# 6. Optimisation de l'entraînement
-# ==========================================
 
 scaler = torch.amp.GradScaler(
     "cuda",
@@ -187,44 +183,33 @@ for epoch in range(EPOCHS):
     total = 0
 
     for images, category_labels, color_labels in train_loader:
-
         images = images.to(device, non_blocking=True)
         category_labels = category_labels.to(device, non_blocking=True)
         color_labels = color_labels.to(device, non_blocking=True)
 
         optimizer.zero_grad(set_to_none=True)
 
-        # Mixed Precision
-        with torch.autocast(
-            device_type=device.type,
-            dtype=torch.float16,
-            enabled=(device.type == "cuda")
-        ):
-
+        # Mixed Precision (réduction du temp de calcul si device = GPU CUDA)
+        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=(device.type == "cuda")):
             category_outputs, color_outputs = model(images)
 
-            loss_category = criterion_category(
-                category_outputs, category_labels
-            )
+            loss_category = criterion_category(category_outputs, category_labels)
+            loss_color = criterion_color(color_outputs, color_labels)
+            loss = loss_category + loss_color 
 
-            loss_color = criterion_color(
-                color_outputs, color_labels
-            )
-
-            loss = loss_category + loss_color
-
-        # Backpropagation
+        # Déscente en gradient
         scaler.scale(loss).backward()
-
         scaler.step(optimizer)
         scaler.update()
 
-        # Statistiques
+        # Accumule l'erreur totale sur l'ensemble des images
         running_loss += loss.item() * images.size(0)
 
+        # Indice de la catégorie prédite
         category_predictions = category_outputs.argmax(dim=1)
         color_predictions = color_outputs.argmax(dim=1)
 
+        # Nombre de catégories correctes
         category_correct += (
             category_predictions == category_labels
         ).sum().item()
@@ -233,6 +218,7 @@ for epoch in range(EPOCHS):
             color_predictions == color_labels
         ).sum().item()
 
+        # On ajoute le nombre d'images dans une variable
         total += images.size(0)
 
     train_loss = running_loss / total

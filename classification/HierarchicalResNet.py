@@ -2,9 +2,7 @@ import torch
 import torch.nn as nn
 
 class HierarchicalResNet(nn.Module):
-
     def __init__(self, num_categories, num_colors):
-
         super().__init__()
 
         self.backbone = torch.hub.load(
@@ -31,7 +29,6 @@ class HierarchicalResNet(nn.Module):
         )
 
     def forward(self, x):
-
         features = self.backbone(x)
 
         category_output = self.category_classifier(features)
